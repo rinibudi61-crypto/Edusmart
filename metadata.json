@@ -1,0 +1,8 @@
+{
+  "name": "EDUSMART – Sistem Informasi Manajemen Sekolah",
+  "description": "Sistem Informasi Manajemen Sekolah terintegrasi untuk manajemen siswa, guru, akademik, absensi, e-learning, nilai & rapor, keuangan, perpustakaan, inventaris, PPDB, ekstrakurikuler, dan portal orang tua.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

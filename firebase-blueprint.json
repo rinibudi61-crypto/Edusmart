@@ -1,0 +1,777 @@
+{
+  "entities": {
+    "SchoolSettings": {
+      "title": "SchoolSettings",
+      "description": "Konfigurasi profil sekolah, tahun ajaran aktif, semester, biaya, dan template dokumen",
+      "type": "object",
+      "properties": {
+        "schoolName": { "type": "string", "maxLength": 150 },
+        "npsn": { "type": "string", "maxLength": 30 },
+        "level": { "type": "string", "enum": ["SD", "SMP", "SMA", "SMK"] },
+        "address": { "type": "string", "maxLength": 300 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 120 },
+        "principalName": { "type": "string", "maxLength": 120 },
+        "activeAcademicYear": { "type": "string", "maxLength": 30 },
+        "activeSemester": { "type": "string", "enum": ["Ganjil", "Genap"] },
+        "schoolHours": { "type": "string", "maxLength": 60 },
+        "monthlyTuitionFee": { "type": "number" },
+        "documentNumberFormat": { "type": "string", "maxLength": 80 },
+        "letterheadText": { "type": "string", "maxLength": 300 },
+        "reportTemplate": { "type": "string", "maxLength": 80 },
+        "integrations": { "type": "string", "maxLength": 200 },
+        "themePreset": { "type": "string", "enum": ["navy", "emerald", "indigo", "crimson", "teal", "slate"] },
+        "passwordMinLength": { "type": "number" },
+        "passwordRequireUppercase": { "type": "boolean" },
+        "passwordRequireNumber": { "type": "boolean" },
+        "passwordRequireSpecialChar": { "type": "boolean" },
+        "passwordExpirationDays": { "type": "number" },
+        "bookLowStockThreshold": { "type": "number" },
+        "inventoryLowStockThreshold": { "type": "number" },
+        "logoUrl": { "type": "string", "maxLength": 1000 },
+        "loginBackgroundUrl": { "type": "string", "maxLength": 1000 },
+        "schoolId": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["schoolName", "npsn", "activeAcademicYear", "activeSemester"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Profil pengguna sistem dan peran akses berbasis RBAC",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 150 },
+        "role": {
+          "type": "string",
+          "enum": [
+            "super_admin",
+            "admin_sekolah",
+            "kepala_sekolah",
+            "wakil_kepala",
+            "guru",
+            "wali_kelas",
+            "bendahara",
+            "staff_tu",
+            "siswa",
+            "orang_tua"
+          ]
+        },
+        "phone": { "type": "string", "maxLength": 40 },
+        "linkedStudentId": { "type": "string", "maxLength": 128 },
+        "photoUrl": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["Aktif", "Nonaktif"] },
+        "passwordUpdatedAt": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "role", "status"]
+    },
+    "RolePermission": {
+      "title": "RolePermission",
+      "description": "Matriks hak akses modul untuk setiap role pengguna",
+      "type": "object",
+      "properties": {
+        "roleId": { "type": "string", "maxLength": 60 },
+        "roleName": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 250 },
+        "allowedModules": { "type": "array" },
+        "canWriteModules": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roleId", "roleName", "allowedModules", "canWriteModules"]
+    },
+    "AcademicYear": {
+      "title": "AcademicYear",
+      "description": "Tahun ajaran, semester, dan hari libur akademik",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 40 },
+        "semester": { "type": "string", "enum": ["Ganjil", "Genap"] },
+        "isActive": { "type": "boolean" },
+        "startDate": { "type": "string", "maxLength": 20 },
+        "endDate": { "type": "string", "maxLength": 20 },
+        "holidays": { "type": "array" },
+        "schoolId": { "type": "string", "maxLength": 64 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "semester", "isActive", "schoolId", "createdBy"]
+    },
+    "SchoolClass": {
+      "title": "SchoolClass",
+      "description": "Kelas dan rombongan belajar beserta wali kelas",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 60 },
+        "level": { "type": "string", "maxLength": 20 },
+        "major": { "type": "string", "maxLength": 60 },
+        "homeroomTeacherId": { "type": "string", "maxLength": 128 },
+        "homeroomTeacherName": { "type": "string", "maxLength": 120 },
+        "academicYear": { "type": "string", "maxLength": 40 },
+        "capacity": { "type": "number" },
+        "room": { "type": "string", "maxLength": 40 },
+        "schoolId": { "type": "string", "maxLength": 64 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "level", "academicYear", "schoolId", "createdBy"]
+    },
+    "Subject": {
+      "title": "Subject",
+      "description": "Mata pelajaran, kode mapel, guru pengampu, dan KKM",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "maxLength": 30 },
+        "name": { "type": "string", "maxLength": 120 },
+        "category": { "type": "string", "maxLength": 60 },
+        "teacherId": { "type": "string", "maxLength": 128 },
+        "teacherName": { "type": "string", "maxLength": 120 },
+        "weeklyHours": { "type": "number" },
+        "kkm": { "type": "number" },
+        "schoolId": { "type": "string", "maxLength": 64 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "name", "teacherName", "schoolId", "createdBy"]
+    },
+    "Schedule": {
+      "title": "Schedule",
+      "description": "Jadwal pelajaran mingguan bebas bentrok guru, kelas, dan ruangan",
+      "type": "object",
+      "properties": {
+        "classId": { "type": "string", "maxLength": 128 },
+        "className": { "type": "string", "maxLength": 60 },
+        "subjectId": { "type": "string", "maxLength": 128 },
+        "subjectName": { "type": "string", "maxLength": 120 },
+        "teacherId": { "type": "string", "maxLength": 128 },
+        "teacherName": { "type": "string", "maxLength": 120 },
+        "dayOfWeek": { "type": "string", "enum": ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"] },
+        "startTime": { "type": "string", "maxLength": 10 },
+        "endTime": { "type": "string", "maxLength": 10 },
+        "room": { "type": "string", "maxLength": 40 },
+        "academicYear": { "type": "string", "maxLength": 40 },
+        "schoolId": { "type": "string", "maxLength": 64 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["classId", "className", "subjectName", "teacherName", "dayOfWeek", "startTime", "endTime", "room", "schoolId", "createdBy"]
+    },
+    "Student": {
+      "title": "Student",
+      "description": "Data induk siswa lengkap termasuk informasi orang tua dan riwayat",
+      "type": "object",
+      "properties": {
+        "nis": { "type": "string", "maxLength": 30 },
+        "nisn": { "type": "string", "maxLength": 30 },
+        "fullName": { "type": "string", "maxLength": 120 },
+        "gender": { "type": "string", "enum": ["Laki-laki", "Perempuan"] },
+        "birthPlace": { "type": "string", "maxLength": 80 },
+        "birthDate": { "type": "string", "maxLength": 20 },
+        "religion": { "type": "string", "maxLength": 40 },
+        "address": { "type": "string", "maxLength": 300 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 120 },
+        "fatherName": { "type": "string", "maxLength": 120 },
+        "motherName": { "type": "string", "maxLength": 120 },
+        "guardianName": { "type": "string", "maxLength": 120 },
+        "parentOccupation": { "type": "string", "maxLength": 100 },
+        "parentPhone": { "type": "string", "maxLength": 40 },
+        "parentUid": { "type": "string", "maxLength": 128 },
+        "studentUid": { "type": "string", "maxLength": 128 },
+        "entryYear": { "type": "string", "maxLength": 10 },
+        "classId": { "type": "string", "maxLength": 128 },
+        "className": { "type": "string", "maxLength": 60 },
+        "major": { "type": "string", "maxLength": 60 },
+        "status": { "type": "string", "enum": ["Aktif", "Tidak Aktif", "Mutasi", "Lulus"] },
+        "educationHistory": { "type": "string", "maxLength": 300 },
+        "schoolId": { "type": "string", "maxLength": 64 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["nis", "nisn", "fullName", "gender", "className", "status", "schoolId", "createdBy"]
+    },
+    "Employee": {
+      "title": "Employee",
+      "description": "Data guru dan tenaga kependidikan sekolah",
+      "type": "object",
+      "properties": {
+        "nip": { "type": "string", "maxLength": 40 },
+        "type": { "type": "string", "enum": ["Guru", "Tenaga Kependidikan"] },
+        "fullName": { "type": "string", "maxLength": 120 },
+        "position": { "type": "string", "maxLength": 80 },
+        "subjects": { "type": "string", "maxLength": 200 },
+        "lastEducation": { "type": "string", "maxLength": 80 },
+        "employmentStatus": { "type": "string", "enum": ["PNS", "PPPK", "GTY", "GTT", "Tetap Yayasan", "Honorer"] },
+        "phone": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 120 },
+        "address": { "type": "string", "maxLength": 300 },
+        "workHistory": { "type": "string", "maxLength": 300 },
+        "baseSalary": { "type": "number" },
+        "allowance": { "type": "number" },
+        "leaveDaysRemaining": { "type": "number" },
+        "status": { "type": "string", "enum": ["Aktif", "Cuti", "Nonaktif"] },
+        "employeeUid": { "type": "string", "maxLength": 128 },
+        "schoolId": { "type": "string", "maxLength": 64 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["nip", "type", "fullName", "position", "employmentStatus", "status", "schoolId", "createdBy"]
+    },
+    "Attendance": {
+      "title": "Attendance",
+      "description": "Catatan absensi digital siswa dan guru",
+      "type": "object",
+      "properties": {
+        "targetType": { "type": "string", "enum": ["Siswa", "Guru"] },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "targetName": { "type": "string", "maxLength": 120 },
+        "classId": { "type": "string", "maxLength": 128 },
+        "className": { "type": "string", "maxLength": 60 },
+        "subjectName": { "type": "string", "maxLength": 120 },
+        "date": { "type": "string", "maxLength": 20 },
+        "status": { "type": "string", "enum": ["Hadir", "Izin", "Sakit", "Alpa", "Terlambat", "Pulang Awal"] },
+        "notes": { "type": "string", "maxLength": 250 },
+        "permitLetterName": { "type": "string", "maxLength": 150 },
+        "method": { "type": "string", "enum": ["Manual", "QR Code", "RFID"] },
+        "parentUid": { "type": "string", "maxLength": 128 },
+        "studentUid": { "type": "string", "maxLength": 128 },
+        "schoolId": { "type": "string", "maxLength": 64 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["targetType", "targetId", "targetName", "date", "status", "method", "schoolId", "createdBy"]
+    },
+    "ElearningItem": {
+      "title": "ElearningItem",
+      "description": "Materi pembelajaran, tugas, kuis, dan ujian online",
+      "type": "object",
+      "properties": {
+        "itemType": { "type": "string", "enum": ["Materi", "Tugas", "Kuis", "Ujian"] },
+        "title": { "type": "string", "maxLength": 160 },
+        "subjectName": { "type": "string", "maxLength": 120 },
+        "classId": { "type": "string", "maxLength": 128 },
+        "className": { "type": "string", "maxLength": 60 },
+        "teacherName": { "type": "string", "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "resourceType": { "type": "string", "enum": ["PDF", "Video", "Dokumen", "CBT"] },
+        "resourceUrl": { "type": "string", "maxLength": 400 },
+        "dueDate": { "type": "string", "maxLength": 30 },
+        "questions": { "type": "array" },
+        "schoolId": { "type": "string", "maxLength": 64 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["itemType", "title", "subjectName", "className", "teacherName", "schoolId", "createdBy"]
+    },
+    "Submission": {
+      "title": "Submission",
+      "description": "Pengumpulan tugas siswa dan hasil ujian CBT",
+      "type": "object",
+      "properties": {
+        "itemId": { "type": "string", "maxLength": 128 },
+        "itemTitle": { "type": "string", "maxLength": 160 },
+        "itemType": { "type": "string", "enum": ["Tugas", "Kuis", "Ujian"] },
+        "studentId": { "type": "string", "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "classId": { "type": "string", "maxLength": 128 },
+        "answerText": { "type": "string", "maxLength": 1000 },
+        "fileName": { "type": "string", "maxLength": 160 },
+        "answers": { "type": "array" },
+        "score": { "type": "number" },
+        "feedback": { "type": "string", "maxLength": 300 },
+        "status": { "type": "string", "enum": ["Dikumpulkan", "Dinilai"] },
+        "parentUid": { "type": "string", "maxLength": 128 },
+        "studentUid": { "type": "string", "maxLength": 128 },
+        "schoolId": { "type": "string", "maxLength": 64 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["itemId", "itemTitle", "itemType", "studentName", "status", "schoolId", "createdBy"]
+    },
+    "GradeRecord": {
+      "title": "GradeRecord",
+      "description": "Penilaian akademik, deskripsi kompetensi, sikap, dan validasi rapor",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string", "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "nis": { "type": "string", "maxLength": 30 },
+        "classId": { "type": "string", "maxLength": 128 },
+        "className": { "type": "string", "maxLength": 60 },
+        "subjectId": { "type": "string", "maxLength": 128 },
+        "subjectName": { "type": "string", "maxLength": 120 },
+        "semester": { "type": "string", "enum": ["Ganjil", "Genap"] },
+        "academicYear": { "type": "string", "maxLength": 40 },
+        "tugas": { "type": "number" },
+        "harian": { "type": "number" },
+        "praktik": { "type": "number" },
+        "proyek": { "type": "number" },
+        "uts": { "type": "number" },
+        "uas": { "type": "number" },
+        "finalScore": { "type": "number" },
+        "predicate": { "type": "string", "enum": ["A", "B", "C", "D"] },
+        "competencyDesc": { "type": "string", "maxLength": 400 },
+        "attitude": { "type": "string", "maxLength": 60 },
+        "extracurricularNote": { "type": "string", "maxLength": 200 },
+        "homeroomNote": { "type": "string", "maxLength": 300 },
+        "validationStatus": { "type": "string", "enum": ["Draft", "Disetujui Wali Kelas", "Disetujui Kepala Sekolah"] },
+        "parentUid": { "type": "string", "maxLength": 128 },
+        "studentUid": { "type": "string", "maxLength": 128 },
+        "schoolId": { "type": "string", "maxLength": 64 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentId", "studentName", "className", "subjectName", "semester", "academicYear", "finalScore", "predicate", "validationStatus", "schoolId", "createdBy"]
+    },
+    "FinanceRecord": {
+      "title": "FinanceRecord",
+      "description": "Tagihan siswa, pembayaran SPP, pemasukan, dan pengeluaran kas sekolah",
+      "type": "object",
+      "properties": {
+        "recordType": { "type": "string", "enum": ["Tagihan", "Pemasukan", "Pengeluaran"] },
+        "category": { "type": "string", "maxLength": 80 },
+        "title": { "type": "string", "maxLength": 160 },
+        "studentId": { "type": "string", "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "className": { "type": "string", "maxLength": 60 },
+        "amount": { "type": "number" },
+        "paidAmount": { "type": "number" },
+        "status": { "type": "string", "enum": ["Lunas", "Cicilan", "Belum Lunas", "Tercatat"] },
+        "dueDate": { "type": "string", "maxLength": 20 },
+        "paymentDate": { "type": "string", "maxLength": 20 },
+        "paymentMethod": { "type": "string", "maxLength": 60 },
+        "receiptNo": { "type": "string", "maxLength": 60 },
+        "parentUid": { "type": "string", "maxLength": 128 },
+        "studentUid": { "type": "string", "maxLength": 128 },
+        "schoolId": { "type": "string", "maxLength": 64 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recordType", "category", "title", "amount", "status", "schoolId", "createdBy"]
+    },
+    "Book": {
+      "title": "Book",
+      "description": "Katalog buku perpustakaan sekolah",
+      "type": "object",
+      "properties": {
+        "isbn": { "type": "string", "maxLength": 40 },
+        "title": { "type": "string", "maxLength": 160 },
+        "category": { "type": "string", "maxLength": 80 },
+        "author": { "type": "string", "maxLength": 120 },
+        "publisher": { "type": "string", "maxLength": 120 },
+        "year": { "type": "number" },
+        "stock": { "type": "number" },
+        "availableStock": { "type": "number" },
+        "shelfCode": { "type": "string", "maxLength": 30 },
+        "schoolId": { "type": "string", "maxLength": 64 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["isbn", "title", "category", "author", "stock", "availableStock", "schoolId", "createdBy"]
+    },
+    "BookLoan": {
+      "title": "BookLoan",
+      "description": "Transaksi peminjaman, pengembalian, dan denda perpustakaan",
+      "type": "object",
+      "properties": {
+        "bookId": { "type": "string", "maxLength": 128 },
+        "bookTitle": { "type": "string", "maxLength": 160 },
+        "memberId": { "type": "string", "maxLength": 128 },
+        "memberName": { "type": "string", "maxLength": 120 },
+        "memberClass": { "type": "string", "maxLength": 60 },
+        "loanDate": { "type": "string", "maxLength": 20 },
+        "dueDate": { "type": "string", "maxLength": 20 },
+        "returnDate": { "type": "string", "maxLength": 20 },
+        "fineAmount": { "type": "number" },
+        "status": { "type": "string", "enum": ["Dipinjam", "Dikembalikan", "Terlambat"] },
+        "schoolId": { "type": "string", "maxLength": 64 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["bookId", "bookTitle", "memberName", "loanDate", "dueDate", "status", "schoolId", "createdBy"]
+    },
+    "InventoryItem": {
+      "title": "InventoryItem",
+      "description": "Data aset, inventaris barang, dan riwayat pemeliharaan fasilitas",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "maxLength": 40 },
+        "name": { "type": "string", "maxLength": 140 },
+        "category": { "type": "string", "maxLength": 80 },
+        "quantity": { "type": "number" },
+        "condition": { "type": "string", "enum": ["Baik", "Rusak Ringan", "Rusak Berat"] },
+        "location": { "type": "string", "maxLength": 100 },
+        "purchaseYear": { "type": "number" },
+        "assetValue": { "type": "number" },
+        "maintenanceHistory": { "type": "string", "maxLength": 300 },
+        "schoolId": { "type": "string", "maxLength": 64 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "name", "category", "quantity", "condition", "location", "schoolId", "createdBy"]
+    },
+    "Admission": {
+      "title": "Admission",
+      "description": "Penerimaan Peserta Didik Baru (PPDB)",
+      "type": "object",
+      "properties": {
+        "registrationNo": { "type": "string", "maxLength": 40 },
+        "fullName": { "type": "string", "maxLength": 120 },
+        "nisn": { "type": "string", "maxLength": 30 },
+        "gender": { "type": "string", "enum": ["Laki-laki", "Perempuan"] },
+        "birthDate": { "type": "string", "maxLength": 20 },
+        "originSchool": { "type": "string", "maxLength": 120 },
+        "parentName": { "type": "string", "maxLength": 120 },
+        "parentPhone": { "type": "string", "maxLength": 40 },
+        "parentEmail": { "type": "string", "maxLength": 120 },
+        "desiredMajor": { "type": "string", "maxLength": 60 },
+        "documentStatus": { "type": "string", "enum": ["Belum Lengkap", "Lengkap", "Terverifikasi"] },
+        "adminScore": { "type": "number" },
+        "academicScore": { "type": "number" },
+        "status": { "type": "string", "enum": ["Pendaftar Baru", "Lolos Administrasi", "Lulus Seleksi", "Daftar Ulang", "Diterima Aktif", "Tidak Lulus"] },
+        "schoolId": { "type": "string", "maxLength": 64 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["registrationNo", "fullName", "parentName", "parentPhone", "status", "schoolId", "createdBy"]
+    },
+    "Extracurricular": {
+      "title": "Extracurricular",
+      "description": "Kegiatan ekstrakurikuler, pembina, jadwal, dan prestasi siswa",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 100 },
+        "coachName": { "type": "string", "maxLength": 120 },
+        "scheduleDay": { "type": "string", "maxLength": 30 },
+        "scheduleTime": { "type": "string", "maxLength": 30 },
+        "location": { "type": "string", "maxLength": 80 },
+        "memberCount": { "type": "number" },
+        "membersNote": { "type": "string", "maxLength": 400 },
+        "achievements": { "type": "string", "maxLength": 400 },
+        "schoolId": { "type": "string", "maxLength": 64 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "coachName", "scheduleDay", "scheduleTime", "schoolId", "createdBy"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Pengumuman resmi, kalender kegiatan, dan pesan komunikasi",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "enum": ["Pengumuman", "Kegiatan", "Pesan"] },
+        "title": { "type": "string", "maxLength": 160 },
+        "content": { "type": "string", "maxLength": 1000 },
+        "audience": { "type": "string", "enum": ["Semua", "Guru", "Siswa", "Orang Tua"] },
+        "eventDate": { "type": "string", "maxLength": 20 },
+        "channel": { "type": "string", "enum": ["Aplikasi", "WhatsApp", "Email"] },
+        "senderName": { "type": "string", "maxLength": 120 },
+        "schoolId": { "type": "string", "maxLength": 64 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["type", "title", "content", "audience", "channel", "senderName", "schoolId", "createdBy"]
+    },
+    "PayrollLeave": {
+      "title": "PayrollLeave",
+      "description": "Penggajian bulanan, slip gaji, dan pengajuan cuti pegawai",
+      "type": "object",
+      "properties": {
+        "docType": { "type": "string", "enum": ["Gaji", "Cuti"] },
+        "employeeId": { "type": "string", "maxLength": 128 },
+        "employeeName": { "type": "string", "maxLength": 120 },
+        "position": { "type": "string", "maxLength": 80 },
+        "period": { "type": "string", "maxLength": 40 },
+        "baseSalary": { "type": "number" },
+        "allowance": { "type": "number" },
+        "deduction": { "type": "number" },
+        "netSalary": { "type": "number" },
+        "leaveStart": { "type": "string", "maxLength": 20 },
+        "leaveEnd": { "type": "string", "maxLength": 20 },
+        "leaveReason": { "type": "string", "maxLength": 300 },
+        "status": { "type": "string", "enum": ["Menunggu", "Disetujui", "Ditolak", "Dibayarkan"] },
+        "schoolId": { "type": "string", "maxLength": 64 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["docType", "employeeId", "employeeName", "status", "schoolId", "createdBy"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Riwayat aktivitas pengguna untuk audit keamanan",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorName": { "type": "string", "maxLength": 120 },
+        "actorEmail": { "type": "string", "maxLength": 150 },
+        "actorRole": { "type": "string", "maxLength": 60 },
+        "action": { "type": "string", "maxLength": 80 },
+        "module": { "type": "string", "maxLength": 80 },
+        "detail": { "type": "string", "maxLength": 300 },
+        "schoolId": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "actorName", "action", "module", "detail", "schoolId"]
+    },
+    "HelpFaq": {
+      "title": "HelpFaq",
+      "description": "Artikel panduan dan pertanyaan umum (FAQ) Pusat Bantuan untuk orang tua dan siswa",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 160 },
+        "answer": { "type": "string", "maxLength": 1500 },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Memulai & Akun",
+            "Akademik & Nilai",
+            "Absensi & Jadwal",
+            "E-Learning & CBT",
+            "Keuangan & SPP",
+            "Perpustakaan & Layanan"
+          ]
+        },
+        "targetRole": { "type": "string", "enum": ["Semua", "Orang Tua", "Siswa"] },
+        "steps": { "type": "array" },
+        "relatedModule": { "type": "string", "maxLength": 40 },
+        "sortOrder": { "type": "number" },
+        "helpfulCount": { "type": "number" },
+        "isPublished": { "type": "boolean" },
+        "schoolId": { "type": "string", "maxLength": 64 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title",
+        "answer",
+        "category",
+        "targetRole",
+        "steps",
+        "relatedModule",
+        "sortOrder",
+        "helpfulCount",
+        "isPublished",
+        "schoolId",
+        "createdBy"
+      ]
+    },
+    "AlumniRecord": {
+      "title": "AlumniRecord",
+      "description": "Data lulusan/alumni beserta tahun kelulusan, universitas/pekerjaan saat ini, dan kontak",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string", "maxLength": 128 },
+        "nisn": { "type": "string", "maxLength": 30 },
+        "fullName": { "type": "string", "maxLength": 120 },
+        "gender": { "type": "string", "enum": ["Laki-laki", "Perempuan"] },
+        "graduationYear": { "type": "string", "maxLength": 20 },
+        "major": { "type": "string", "maxLength": 80 },
+        "className": { "type": "string", "maxLength": 60 },
+        "currentActivity": { "type": "string", "enum": ["Kuliah", "Bekerja", "Wirausaha", "Studi & Kerja", "Mencari Peluang"] },
+        "universityOrCompany": { "type": "string", "maxLength": 160 },
+        "jobTitleOrFaculty": { "type": "string", "maxLength": 160 },
+        "city": { "type": "string", "maxLength": 80 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 150 },
+        "linkedinOrSocial": { "type": "string", "maxLength": 180 },
+        "schoolId": { "type": "string", "maxLength": 64 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fullName", "graduationYear", "currentActivity", "schoolId", "createdBy"]
+    },
+    "AlumniDiscussionGroup": {
+      "title": "AlumniDiscussionGroup",
+      "description": "Grup diskusi alumni per angkatan maupun lintas angkatan",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 140 },
+        "graduationYear": { "type": "string", "maxLength": 20 },
+        "category": { "type": "string", "enum": ["Forum Angkatan", "Karier & Kampus", "Reuni & Acara", "Umum"] },
+        "description": { "type": "string", "maxLength": 500 },
+        "memberCount": { "type": "number" },
+        "isPinned": { "type": "boolean" },
+        "createdByName": { "type": "string", "maxLength": 120 },
+        "schoolId": { "type": "string", "maxLength": 64 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "graduationYear", "category", "schoolId", "createdBy"]
+    },
+    "AlumniDiscussionPost": {
+      "title": "AlumniDiscussionPost",
+      "description": "Kiriman diskusi pada forum angkatan atau grup alumni",
+      "type": "object",
+      "properties": {
+        "groupId": { "type": "string", "maxLength": 128 },
+        "graduationYear": { "type": "string", "maxLength": 20 },
+        "authorUid": { "type": "string", "maxLength": 128 },
+        "authorName": { "type": "string", "maxLength": 120 },
+        "authorRole": { "type": "string", "maxLength": 60 },
+        "authorCohort": { "type": "string", "maxLength": 40 },
+        "title": { "type": "string", "maxLength": 160 },
+        "content": { "type": "string", "maxLength": 2000 },
+        "postType": { "type": "string", "enum": ["Diskusi", "Lowongan & Info", "Pengumuman Reuni"] },
+        "schoolId": { "type": "string", "maxLength": 64 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["groupId", "graduationYear", "authorUid", "authorName", "title", "content", "postType", "schoolId", "createdBy"]
+    },
+    "AlumniReunionPoll": {
+      "title": "AlumniReunionPoll",
+      "description": "Polling rencana acara reuni sekolah berdasarkan angkatan atau lintas angkatan",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 500 },
+        "graduationYear": { "type": "string", "maxLength": 20 },
+        "groupId": { "type": "string", "maxLength": 128 },
+        "eventTopic": { "type": "string", "enum": ["Tanggal Acara", "Lokasi Reuni", "Konsep Kegiatan", "Iuran & Konsumsi"] },
+        "options": { "type": "array" },
+        "closesAt": { "type": "string", "maxLength": 20 },
+        "isClosed": { "type": "boolean" },
+        "createdByName": { "type": "string", "maxLength": 120 },
+        "schoolId": { "type": "string", "maxLength": 64 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "graduationYear", "eventTopic", "options", "schoolId", "createdBy"]
+    },
+    "AlumniPollVote": {
+      "title": "AlumniPollVote",
+      "description": "Suara pengguna untuk polling acara reuni alumni (1 suara per user per polling)",
+      "type": "object",
+      "properties": {
+        "pollId": { "type": "string", "maxLength": 128 },
+        "optionIndex": { "type": "number" },
+        "voterUid": { "type": "string", "maxLength": 128 },
+        "voterName": { "type": "string", "maxLength": 120 },
+        "voterCohort": { "type": "string", "maxLength": 40 },
+        "schoolId": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["pollId", "optionIndex", "voterUid", "voterName", "schoolId"]
+    }
+  },
+  "firestore": {
+    "/school_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/SchoolSettings" },
+      "description": "Konfigurasi utama sekolah per jenjang"
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Profil pengguna dan role RBAC"
+    },
+    "/role_permissions/{roleId}": {
+      "schema": { "$ref": "#/entities/RolePermission" },
+      "description": "Konfigurasi hak akses per role"
+    },
+    "/academic_years/{yearId}": {
+      "schema": { "$ref": "#/entities/AcademicYear" },
+      "description": "Tahun ajaran dan kalender libur"
+    },
+    "/classes/{classId}": {
+      "schema": { "$ref": "#/entities/SchoolClass" },
+      "description": "Kelas dan rombel"
+    },
+    "/subjects/{subjectId}": {
+      "schema": { "$ref": "#/entities/Subject" },
+      "description": "Mata pelajaran"
+    },
+    "/schedules/{scheduleId}": {
+      "schema": { "$ref": "#/entities/Schedule" },
+      "description": "Jadwal pelajaran"
+    },
+    "/students/{studentId}": {
+      "schema": { "$ref": "#/entities/Student" },
+      "description": "Data induk siswa"
+    },
+    "/employees/{employeeId}": {
+      "schema": { "$ref": "#/entities/Employee" },
+      "description": "Data guru dan pegawai"
+    },
+    "/attendance/{attendanceId}": {
+      "schema": { "$ref": "#/entities/Attendance" },
+      "description": "Absensi siswa dan guru"
+    },
+    "/elearning_items/{itemId}": {
+      "schema": { "$ref": "#/entities/ElearningItem" },
+      "description": "Materi, tugas, kuis, dan ujian"
+    },
+    "/submissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/Submission" },
+      "description": "Pengumpulan tugas dan jawaban CBT"
+    },
+    "/grades/{gradeId}": {
+      "schema": { "$ref": "#/entities/GradeRecord" },
+      "description": "Nilai dan rapor siswa"
+    },
+    "/finance_records/{recordId}": {
+      "schema": { "$ref": "#/entities/FinanceRecord" },
+      "description": "Tagihan, pembayaran, pemasukan dan pengeluaran"
+    },
+    "/books/{bookId}": {
+      "schema": { "$ref": "#/entities/Book" },
+      "description": "Koleksi buku perpustakaan"
+    },
+    "/book_loans/{loanId}": {
+      "schema": { "$ref": "#/entities/BookLoan" },
+      "description": "Peminjaman buku perpustakaan"
+    },
+    "/inventory/{itemId}": {
+      "schema": { "$ref": "#/entities/InventoryItem" },
+      "description": "Inventaris aset dan fasilitas sekolah"
+    },
+    "/admissions/{ppdbId}": {
+      "schema": { "$ref": "#/entities/Admission" },
+      "description": "Data pendaftar PPDB"
+    },
+    "/extracurriculars/{ekskulId}": {
+      "schema": { "$ref": "#/entities/Extracurricular" },
+      "description": "Ekstrakurikuler dan prestasi"
+    },
+    "/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/Announcement" },
+      "description": "Pengumuman, kegiatan, dan pesan"
+    },
+    "/payroll_leaves/{docId}": {
+      "schema": { "$ref": "#/entities/PayrollLeave" },
+      "description": "Penggajian dan cuti pegawai"
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Catatan aktivitas keamanan pengguna"
+    },
+    "/help_faqs/{faqId}": {
+      "schema": { "$ref": "#/entities/HelpFaq" },
+      "description": "Panduan dan FAQ Pusat Bantuan untuk orang tua dan siswa"
+    },
+    "/alumni_records/{alumniId}": {
+      "schema": { "$ref": "#/entities/AlumniRecord" },
+      "description": "Direktori data alumni, universitas, dan pekerjaan saat ini"
+    },
+    "/alumni_groups/{groupId}": {
+      "schema": { "$ref": "#/entities/AlumniDiscussionGroup" },
+      "description": "Grup diskusi alumni per angkatan"
+    },
+    "/alumni_posts/{postId}": {
+      "schema": { "$ref": "#/entities/AlumniDiscussionPost" },
+      "description": "Topik dan pesan diskusi forum alumni"
+    },
+    "/alumni_polls/{pollId}": {
+      "schema": { "$ref": "#/entities/AlumniReunionPoll" },
+      "description": "Polling rencana acara reuni alumni sekolah"
+    },
+    "/alumni_poll_votes/{voteId}": {
+      "schema": { "$ref": "#/entities/AlumniPollVote" },
+      "description": "Suara anggota pada polling acara reuni"
+    }
+  }
+}
